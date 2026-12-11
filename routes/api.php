@@ -19,7 +19,19 @@ use App\Http\Controllers\Api\StudentApiController;
 
 // Public
 Route::post('/login', [AuthApiController::class, 'login']);
+
+// Registration is email-verified, then the account is created as `active` —
+// the same end state as the web flow in RegisteredUserController. The app
+// cannot follow the emailed *link* (that would create the account on the web
+// with a random password), so it uses a 6-digit code instead.
 Route::post('/register', [AuthApiController::class, 'register']);
+Route::post('/register/verify', [AuthApiController::class, 'verifyRegistration']);
+Route::post('/register/resend', [AuthApiController::class, 'resendRegistrationCode']);
+
+// Public config the app needs before the user has an account (e.g. whether the
+// admin has switched registration off, mirroring the `registration_enabled` setting).
+Route::get('/app-config', [AuthApiController::class, 'appConfig']);
+
 Route::get('/test-image-url', function() {
     $course = \App\Models\Course::first();
     return response()->json([

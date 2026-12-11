@@ -551,46 +551,40 @@ class StudentApiController extends Controller
     //  HELPERS
     // ─────────────────────────────────────────────────────────
 
+    /**
+     * Turn a stored media path into an absolute, request-aware URL.
+     *
+     * Falls back to a local brand mark when the record has no image: the mobile
+     * client renders a broken-image icon for an empty `src`, so the API always
+     * hands it something loadable.
+     */
+    private function absoluteMediaUrl(?string $path, string $fallback): string
+    {
+        if (! $path) {
+            return asset($fallback);
+        }
+
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+            return $path;
+        }
+
+        $path = ltrim($path, '/');
+
+        return str_starts_with($path, 'storage/')
+            ? asset($path)
+            : asset('storage/' . $path);
+    }
+
     private function formatCourse(Course $course, ?int $userId = null): array
     {
-        // Ensure full URL for thumbnail - HARDCODED FIX
-        $thumbnailUrl = $course->thumbnail;
-        if ($thumbnailUrl) {
-            if (str_starts_with($thumbnailUrl, 'http')) {
-                // Already full URL
-                $thumbnailUrl = $thumbnailUrl;
-            } else {
-                // Build full URL
-                $path = ltrim($thumbnailUrl, '/');
-                if (str_starts_with($path, 'storage/')) {
-                    $thumbnailUrl = 'https://sanpyalearning.com/' . $path;
-                } else {
-                    $thumbnailUrl = 'https://sanpyalearning.com/storage/' . $path;
-                }
-            }
-        } else {
-            // Local brand mark rather than an external placeholder service.
-            $thumbnailUrl = 'https://sanpyalearning.com/' . BrandImage::PATH;
-        }
-        
-        // Ensure full URL for avatar - HARDCODED FIX
-        $avatar = $course->instructor?->avatar;
-        if ($avatar) {
-            if (str_starts_with($avatar, 'http')) {
-                $avatarUrl = $avatar;
-            } else {
-                $path = ltrim($avatar, '/');
-                if (str_starts_with($path, 'storage/')) {
-                    $avatarUrl = 'https://sanpyalearning.com/' . $path;
-                } else {
-                    $avatarUrl = 'https://sanpyalearning.com/storage/' . $path;
-                }
-            }
-        } else {
-            // Local brand mark rather than an external placeholder service.
-            $avatarUrl = 'https://sanpyalearning.com/' . BrandImage::PATH;
-        }
-        
+        // Media URLs must be absolute for the mobile client, but must not pin a
+        // single host. `asset()` resolves against the current request, so this
+        // one API serves production, localhost and the Android emulator
+        // (10.0.2.2) without a code change — the old hardcoded
+        // `https://sanpyalearning.com/` prefix made every image 404 anywhere else.
+        $thumbnailUrl = $this->absoluteMediaUrl($course->thumbnail, BrandImage::PATH);
+        $avatarUrl    = $this->absoluteMediaUrl($course->instructor?->avatar, BrandImage::PATH);
+
         return [
             'id'                  => $course->id,
             'title'               => $course->title,

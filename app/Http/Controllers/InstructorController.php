@@ -83,7 +83,7 @@ class InstructorController extends Controller
             'language' => 'required|string|max:50',
             'requirements' => 'nullable|array',
             'what_you_learn' => 'nullable|array',
-            'thumbnail' => 'required|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'thumbnail' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
             'preview_video' => 'nullable|string|url',
         ]);
 
@@ -137,7 +137,7 @@ class InstructorController extends Controller
             'language' => 'required|string|max:50',
             'requirements' => 'nullable|array',
             'what_you_learn' => 'nullable|array',
-            'thumbnail' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'thumbnail' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
             'preview_video' => 'nullable|string|url',
         ]);
 
